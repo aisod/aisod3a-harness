@@ -591,6 +591,9 @@ requires = ["setuptools==84.1.0", "wheel==0.48.0"]
 build-backend = "setuptools.build_meta"
 
 [project.scripts]
+# AISOD 3A: `aisod3a` is the primary command; the `hermes*` names stay as aliases.
+aisod3a = "hermes_cli.main:main"
+aisod3a-acp = "acp_adapter.entry:main"
 hermes = "hermes_cli.main:main"
 hermes-agent = "agent.legacy_cli:main"
 hermes-acp = "acp_adapter.entry:main"

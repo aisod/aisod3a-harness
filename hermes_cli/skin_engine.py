@@ -341,6 +341,10 @@ _BUILTIN_SKINS: dict[str, dict[str, Any]] = {
 [dim #7A3511]⠀⠀⠀⠀⠀⠀⠀tail flame lit⠀⠀⠀⠀⠀⠀⠀⠀[/]""",
     }}
 
+# AISOD 3A: re-brand the stock persona/default skin (hermes_cli/aisod_brand.py).
+from hermes_cli.aisod_brand import apply_skin_overrides as _aisod_apply_skin_overrides  # noqa: E402
+_aisod_apply_skin_overrides(_BUILTIN_SKINS)
+
 _active_skin: Optional[SkinConfig] = None
 _active_skin_name: str = "default"
 # Routed multiplex profiles: (name, skin) per home key. ``display.skin`` and ``<home>/skins/*.yaml``

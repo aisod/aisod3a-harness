@@ -10,6 +10,7 @@ import difflib
 import re
 import sys
 from functools import lru_cache
+from hermes_cli import aisod_brand as _aisod_brand  # AISOD 3A brand layer
 
 # `--profile` / `-p` is consumed by ``main._apply_profile_override`` before argparse runs
 # (it sets ``HERMES_HOME`` and strips itself from ``sys.argv``), so it isn't on the parser.
@@ -390,8 +391,10 @@ def build_top_level_parser():
     ``subparsers.add_parser(...)``.
     """
     parser = HermesArgumentParser(
-        prog="hermes", description="Hermes Agent - AI assistant with tool-calling capabilities",
-        formatter_class=argparse.RawDescriptionHelpFormatter, epilog=_EPILOGUE)
+        # AISOD 3A: primary command is `aisod3a` (`hermes` stays as an alias).
+        prog="aisod3a", description=_aisod_brand.DESCRIPTION,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        epilog=_EPILOGUE.replace("\n    hermes ", "\n    aisod3a "))
     _add_top_level_flags(parser)
     # metavar keeps the usage line to ``hermes [...] <command>`` instead of the brace list of
     # every subcommand name; ``hermes --help`` still lists each command with its help row.

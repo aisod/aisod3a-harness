@@ -30,6 +30,7 @@ from agent.errors import EmptyStreamError
 from agent.tool_history_as_text import tool_history_for_request
 
 from hermes_cli.version_info import get_version_info
+from hermes_cli.aisod_brand import user_agent as _aisod_user_agent  # AISOD 3A UA token
 
 
 # ``import anthropic`` is deliberately NOT at module top: the SDK costs ~220 ms of imports and
@@ -372,7 +373,7 @@ def _attribution_headers() -> dict[str, str]:
     """Same client-attribution set sent to OpenRouter / Vercel AI Gateway / Fireworks."""
     return {
         "HTTP-Referer": "https://hermes-agent.nousresearch.com", "X-Title": "Hermes Agent",
-        "User-Agent": f"HermesAgent/{get_version_info().base_version}",
+        "User-Agent": _aisod_user_agent(f"HermesAgent/{get_version_info().base_version}", get_version_info().base_version),
     }
 
 

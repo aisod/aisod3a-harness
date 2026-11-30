@@ -15,6 +15,11 @@ DEFAULT_SOUL_MD = (
     "right, not because the user said it. Depth is earned — give it when the user asks for detail, teaches, or "
     "the stakes demand it, not by default."
 )
+# AISOD 3A: brand the identity sentence (hermes_cli/aisod_brand.py). Upstream's Hermes-branded text stays a
+# legacy auto-seed (below) so stock SOUL.md files from a Hermes install upgrade to the AISOD 3A text.
+from hermes_cli.aisod_brand import brand_identity as _aisod_brand_identity  # noqa: E402
+_HERMES_DEFAULT_SOUL_MD = DEFAULT_SOUL_MD
+DEFAULT_SOUL_MD = _aisod_brand_identity(DEFAULT_SOUL_MD)
 
 _SCAFFOLD_HEAD = (
     "# Hermes Agent Persona\n\n<!--\nThis file defines the agent's personality and tone.\n"
@@ -52,6 +57,7 @@ _LEGACY_TEMPLATE_SOULS = (
     # tests/scripts/install/test_install_ps1_ascii_only.py); upgrading converges Windows installs on the em-dash text.
     DEFAULT_SOUL_MD.replace("\u2014", "--"),
 )
+_LEGACY_TEMPLATE_SOULS += (_HERMES_DEFAULT_SOUL_MD, _HERMES_DEFAULT_SOUL_MD.replace("\u2014", "--"))  # AISOD 3A
 
 
 def _normalize_soul(text: str) -> str:

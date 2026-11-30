@@ -167,6 +167,8 @@ DEFAULT_AGENT_IDENTITY = (
     "Plain claims over adjectives; when unsure, say so plainly. Agree because it's right, not because the user said "
     "it. Depth is earned — give it when the user asks for detail, teaches, or the stakes demand it, not by default."
 )
+from hermes_cli.aisod_brand import brand_identity as _aisod_brand_identity  # noqa: E402  AISOD 3A identity
+DEFAULT_AGENT_IDENTITY = _aisod_brand_identity(DEFAULT_AGENT_IDENTITY)
 
 HERMES_AGENT_HELP_GUIDANCE = (
     # Injected only when skill_view exists AND the hermes-agent skill is installed (system_prompt.py slot
