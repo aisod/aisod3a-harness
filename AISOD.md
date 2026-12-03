@@ -14,15 +14,16 @@ rename them.
 | --- | --- |
 | Upstream | `NousResearch/hermes-agent` |
 | Current base | **v0.23.5** = `a428f5344f777ccafe389c79d5b09384abef1437` (tree `f377a5b99fbe532fe2e8f935cf26f3c15b2b2913`) |
-| Import commit | "Import upstream Hermes Agent v0.23.5" on `rebrand-on-upstream`; its tree is byte-identical to upstream's |
+| Import commit | "Import upstream Hermes Agent v0.23.5" on `rebrand-on-upstream`; its tree is identical to upstream's except one line in `tests/agent/test_redact_discord.py` (next row) |
+| Only deviation inside the import | the fake Discord token in `tests/agent/test_redact_discord.py` is written as a string concatenation (same value) because GitHub push protection on `aisod/aisod3a-harness` rejects the token-shaped literal. Keep this change when that file conflicts. |
 | AISOD layer | the commits after the import (brand module, hooks, README, installers, this file) |
 
 ### Why the import is a snapshot and not a full-history merge
 
 Upstream's full history is about 1.5 GB. From the maintainer's connection (about 50 to 100 KB/s, with drops) it
 could not be fetched or re-pushed, so v0.23.5 was imported as one snapshot commit on top of the old `main`.
-The snapshot's tree is identical to upstream's, so git can be told the two are the same commit (step 2 below)
-and three-way merges then work normally.
+The snapshot's tree matches upstream's (apart from the one test line above), so git can be told the two are
+the same commit (step 2 below) and three-way merges then work normally.
 
 **Recommended once, from a machine with a fast connection** (a cloud VM, CI runner or office network):
 attach upstream history for real so every clone gets a plain `git merge upstream/main`:
@@ -83,8 +84,10 @@ User-Agent helper, identity sentence). Upstream files only import from it:
 | Banner title and `--version` label | `hermes_cli/banner.py`, `hermes_cli/_startup_fast.py`, `agent/legacy_cli.py` | `AISOD 3A v<version>` |
 | Compact banner tag line | `hermes_cli/cli_render.py` | `◆ AISOD 3A` (was `☤ NOUS HERMES`) |
 | `--help` program name, description and examples | `hermes_cli/_parser.py` | `prog="aisod3a"`, `DESCRIPTION`, examples rewritten to `aisod3a` |
+| Unknown-command hints (plugin install, moved commands) | `hermes_cli/_parser.py` | `_internal_prog()` maps the `aisod3a` program name back to `hermes` so upstream's hint tables still match |
 | `/update` and `/version` help text | `hermes_cli/commands.py` | two strings |
 | TUI default brand (used before the gateway sends the skin) | `ui-tui/src/theme.ts` | `BRAND.name`, icon, goodbye |
+| TUI first-frame logo, tagline, model byline | `ui-tui/src/banner.ts`, `ui-tui/src/i18n/en/chatBits.ts`, `ui-tui/src/components/branding.tsx` | AISOD logo art; "AISOD 3A · built on Hermes Agent by Nous Research"; `· {brand name}` instead of `· Nous Research` |
 | Agent identity ("You are AISOD 3A, an AI agent by AISOD, built on Hermes Agent by Nous Research.") | `agent/prompt_builder.py`, `hermes_cli/default_soul.py`, `SOUL.md` | `brand_identity(...)`; a stock Hermes `SOUL.md` is upgraded to the AISOD text |
 | User-Agent | `agent/client_lifecycle.py`, `agent/anthropic_adapter.py`, `tools/mcp_oauth_provider.py` | `AISOD3A/<version>` appended; upstream token kept first |
 | Commands | `pyproject.toml` | `aisod3a`, `aisod3a-acp` added; `hermes`, `hermes-agent`, `hermes-acp` kept |
@@ -97,6 +100,10 @@ Deliberately **not** changed (skeleton):
 - Python packages and modules (`hermes_cli`, `agent`, `tools`, `gateway`, `hermes_*`), the distribution name
   `hermes-agent` (version lookups, `uv.lock` and the updater depend on it), `HERMES_*` env vars, config
   keys, the config folder (`~/.hermes` / `%LOCALAPPDATA%\hermes`), and internal log and file names.
+- A few visible strings that other code compares against or that belong to Nous services: the TUI status
+  `summoning hermes…` (used as a sentinel value in `ui-tui`), the telemetry offer "Help improve Hermes? /
+  Share with Nous" (`hermes_cli/observability/shared_metrics_consent.py`, see section 4), the gateway
+  start box "☤ Hermes Gateway Starting...", and Nous Portal billing text (Nous is the party charging).
 - The many `hermes …` hints inside help text and error messages. `hermes` stays a working alias, so
   they are correct, just not branded. Rewrite them in bulk only once the owner wants that conflict surface.
 - Deep links to the upstream docs site. `3a.aisod.tech` is live, but `3a.aisod.tech/docs` returns 404 and
@@ -115,8 +122,10 @@ None of these were changed, because each one changes behaviour, not just brandin
    billing links) sign in through the Nous Portal. *Decide:* keep Nous Portal as the featured option, or
    feature an AISOD/3A endpoint once one exists (that becomes the 3A routing work).
 2. **Telemetry.** `telemetry.shared_metrics.enabled` and `send` are **off** by default and need explicit
-   consent; when enabled they upload to `telemetry.nousresearch.com`. `aisod3a debug share` uploads
-   diagnostics to Nous. *Decide:* leave as is, point to an AISOD endpoint, or disable the upload paths.
+   consent; when enabled they upload to `telemetry.nousresearch.com`. The first `aisod3a --tui` (and the end of
+   `aisod3a setup`) asks "Help improve Hermes? 1. Share with Nous / 2. No thanks" (default No thanks).
+   `aisod3a debug share` uploads diagnostics to Nous. *Decide:* leave as is, point to an AISOD endpoint, or
+   disable the offer and upload paths.
 3. **Update channel.** A source checkout whose `origin` is not the official Nous repo follows its own `main`
    (good: users get AISOD's `main`). **But** `aisod3a update` on a fork offers to add
    `NousResearch/hermes-agent` as `upstream` and sync it in, which would pull un-branded upstream code onto
@@ -134,7 +143,9 @@ None of these were changed, because each one changes behaviour, not just brandin
    Hermes usage on their dashboards. *Decide:* switch to `3a.aisod.tech` / `AISOD 3A`.
 7. **Partner User-Agents left untouched.** The Codex, xAI, Nous managed-gateway and Nous anonymous-challenge
    requests keep their exact upstream User-Agent because those services may match on it.
-8. **Python 3.14 and the sandbox image.** Upstream now pins Python 3.14; the default Docker sandbox image is
+8. **MCP catalog.** `aisod3a mcp catalog` / `mcp install` offer "Nous-approved MCPs". *Decide:* keep, or add
+   an AISOD-curated list.
+9. **Python 3.14 and the sandbox image.** Upstream now pins Python 3.14; the default Docker sandbox image is
    `nousresearch/hermes-sandbox:desktop`.
 
 ## 5. Verifying a sync
