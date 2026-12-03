@@ -90,7 +90,9 @@ class TestBuildAnthropicClient:
             assert headers["HTTP-Referer"] == "https://hermes-agent.nousresearch.com"
             assert headers["X-Title"] == "Hermes Agent"
             from hermes_cli.version_info import get_version_info
-            assert headers["User-Agent"] == f"HermesAgent/{get_version_info().base_version}"
+            from hermes_cli.aisod_brand import user_agent  # AISOD 3A: our token follows upstream's
+            version = get_version_info().base_version
+            assert headers["User-Agent"] == user_agent(f"HermesAgent/{version}", version)
             # Auth branch is unchanged: x-api-key via api_key, betas kept.
             assert kwargs["api_key"] == "sk-opencode-secret"
             assert "anthropic-beta" in headers

@@ -35,7 +35,8 @@ def test_metadata_invocations_never_start_an_agent(argv, monkeypatch, capsys):
 
     assert _run_console_script(monkeypatch, *argv) in (0, None)
     out = capsys.readouterr().out
-    assert "usage: hermes-agent" in out or out.startswith("Hermes Agent v")
+    from hermes_cli.aisod_brand import PRODUCT_NAME  # AISOD 3A: --version says "AISOD 3A v…"
+    assert "usage: hermes-agent" in out or out.startswith(f"{PRODUCT_NAME} v")
 
 
 def test_query_and_runner_options_reach_the_agent(monkeypatch, capsys):

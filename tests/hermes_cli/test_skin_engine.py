@@ -52,7 +52,7 @@ class TestUserSkins:
             "tool_prefix": "▸",
         }
         import hermes_yaml as yaml
-        skin_file.write_text(yaml.safe_dump(skin_data))
+        skin_file.write_text(yaml.safe_dump(skin_data), encoding="utf-8")
 
         # Patch skins dir
         monkeypatch.setattr("hermes_cli.skin_engine._skins_dir", lambda: skins_dir)
@@ -63,7 +63,8 @@ class TestUserSkins:
         assert skin.get_branding("agent_name") == "Custom Agent"
         assert skin.tool_prefix == "▸"
         # Should inherit defaults for unspecified colors
-        assert skin.get_color("banner_border") == "#CD7F32"  # from default
+        # from default (AISOD 3A: the default skin carries the AISOD palette)
+        assert skin.get_color("banner_border") == load_skin("default").get_color("banner_border")
 
     def test_load_user_skin_invalid_section_types_fall_back_to_defaults(self, tmp_path, monkeypatch):
         from hermes_cli.skin_engine import load_skin
@@ -90,8 +91,9 @@ class TestUserSkins:
         skin = load_skin("broken")
 
         assert skin.name == "broken"
-        assert skin.get_color("banner_title") == "#FFD700"
-        assert skin.get_branding("agent_name") == "Hermes Agent"
+        default = load_skin("default")  # AISOD 3A: defaults come from the AISOD-branded default skin
+        assert skin.get_color("banner_title") == default.get_color("banner_title")
+        assert skin.get_branding("agent_name") == default.get_branding("agent_name")
         assert skin.spinner.get("waiting_faces", []) == []
         assert skin.tool_emojis == {}
         assert skin.tool_prefix == "!"

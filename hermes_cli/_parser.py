@@ -333,9 +333,17 @@ def _build_chat_parser(subparsers) -> argparse.ArgumentParser:
     return chat_parser
 
 
+def _internal_prog(prog: str) -> str:
+    """AISOD 3A: the hint tables key on ``hermes …``; map the ``aisod3a`` program name back to it."""
+    if prog == _aisod_brand.CLI_COMMAND or prog.startswith(_aisod_brand.CLI_COMMAND + " "):
+        return "hermes" + prog[len(_aisod_brand.CLI_COMMAND):]
+    return prog
+
+
 def _plugin_command_install_hint(prog: str, value: str):
     """Install command when *value* names a catalog memory plugin that resolves nowhere: its
     ``hermes <name>`` command exists only once the plugin is installed. Top level only; never raises."""
+    prog = _internal_prog(prog)  # AISOD 3A
     if prog != "hermes" or not re.fullmatch(r"[a-z0-9_-]{1,64}", value):
         return None
     try:
@@ -351,7 +359,7 @@ def _plugin_command_install_hint(prog: str, value: str):
 def _moved_command_hint(prog: str, value: str) -> str:
     """Where a command that left core went (``hermes auth spotify``, ``hermes mcp serve``, ...)."""
     from hermes_cli.left_core_migration import moved_command_hint
-    return moved_command_hint(prog, value)
+    return moved_command_hint(_internal_prog(prog), value)  # AISOD 3A
 
 
 class HermesArgumentParser(argparse.ArgumentParser):
