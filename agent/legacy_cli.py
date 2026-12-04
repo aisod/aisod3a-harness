@@ -11,7 +11,7 @@ from __future__ import annotations
 
 # hermes_bootstrap first (UTF-8 stdio on Windows; no-op on POSIX), like every other entry point.
 try:
-    import hermes_bootstrap  # noqa: F401
+    import hermes_bootstrap
 except ModuleNotFoundError:
     pass  # partial `hermes update` — only skips the Windows UTF-8 stdio setup
 
@@ -22,8 +22,8 @@ from hermes_cli import _early_recovery
 if _early_recovery.restore_interrupted_pull():
     _early_recovery.relaunch_after_restore()
 
-import argparse  # noqa: E402
-from typing import Callable, List, Optional  # noqa: E402
+import argparse
+from typing import Callable, List, Optional
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -31,9 +31,9 @@ def _build_parser() -> argparse.ArgumentParser:
 
     parser = argparse.ArgumentParser(
         prog="hermes-agent",
-        description="Legacy single-query Hermes Agent runner. For the full CLI use `hermes`.",
+        description="Legacy single-query AISOD 3A runner. For the full CLI use `aisod3a`.",
     )
-    parser.add_argument("--version", action="version", version=f"Hermes Agent v{__version__} ({__release_date__})")
+    parser.add_argument("--version", action="version", version=f"AISOD 3A v{__version__} ({__release_date__})")
     parser.add_argument("prompt", nargs="*", help="query to run (same as --query)")
     parser.add_argument("--query", "-q", help="natural-language query to run")
     parser.add_argument("--model", default="", help="model id (provider/model)")
@@ -57,7 +57,7 @@ def _build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv: Optional[List[str]] = None, *, run: Optional[Callable[..., object]] = None) -> int:
+def main(argv: Optional[list[str]] = None, *, run: Optional[Callable[..., object]] = None) -> int:
     """Parse ``argv`` (default ``sys.argv[1:]``) and run one query through ``run_agent.main``.
 
     Metadata flags and a bare invocation never reach the runner; ``run`` lets

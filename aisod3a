@@ -1,0 +1,11 @@
+#!/usr/bin/env python3
+"""
+AISOD 3A CLI launcher (source checkout).
+
+Same as the installed `aisod3a` command (and the upstream `hermes` launcher
+next to it), including subcommands such as `gateway`, `cron`, and `doctor`.
+"""
+
+if __name__ == "__main__":
+    from hermes_cli.main import main
+    main()

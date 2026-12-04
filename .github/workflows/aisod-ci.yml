@@ -1,0 +1,84 @@
+# AISOD 3A: a check that runs on GitHub's standard runners.
+# Upstream's workflows use Blacksmith / large runners the aisod account does not have, so
+# they stay queued. This job installs from uv.lock, smoke-tests the aisod3a command and runs
+# the tests that cover the AISOD brand layer (AISOD.md section 3). AISOD-only file: never
+# conflicts with upstream merges.
+name: AISOD 3A check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: aisod-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: AISOD 3A check
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    env:
+      OPENROUTER_API_KEY: ""
+      OPENAI_API_KEY: ""
+      NOUS_API_KEY: ""
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a # v7.0.1
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@fac544c07dec837d0ccb6301d7b5580bf5edae39 # 8.2.0
+        with:
+          version: "0.12.13"
+          enable-cache: true
+          cache-dependency-glob: |
+            pyproject.toml
+            uv.lock
+
+      - name: Set up Python 3.14
+        run: uv python install 3.14
+
+      - name: Install dependencies
+        run: uv sync --locked --python 3.14 --extra mcp --extra anthropic --group dev
+
+      - name: Smoke-test the aisod3a command
+        run: |
+          set -euo pipefail
+          export HERMES_HOME="$RUNNER_TEMP/aisod3a-home"
+          mkdir -p "$HERMES_HOME"
+          .venv/bin/aisod3a --version | tee version.txt
+          grep -q '^AISOD 3A v' version.txt
+          .venv/bin/aisod3a --help | head -1 | grep -q '^usage: aisod3a'
+          if .venv/bin/aisod3a sesions 2> typo.txt; then exit 1; fi
+          grep -q "Did you mean: sessions" typo.txt
+          .venv/bin/hermes --version | grep -q '^AISOD 3A v'
+          rm -f version.txt typo.txt
+
+      - name: Brand-layer tests
+        run: |
+          .venv/bin/python -m pytest -q -p no:cacheprovider \
+            tests/agent/test_anthropic_adapter.py \
+            tests/agent/test_anthropic_adapter_extra_headers.py \
+            tests/agent/test_anthropic_oauth_ua_prefix.py \
+            tests/agent/test_legacy_cli.py \
+            tests/agent/test_prompt_builder.py \
+            tests/agent/test_soul_md_profile_isolation.py \
+            tests/hermes_cli/test_banner.py \
+            tests/hermes_cli/test_banner_skills.py \
+            tests/hermes_cli/test_cli_skin_integration.py \
+            tests/hermes_cli/test_commands.py \
+            tests/hermes_cli/test_home_init_soul_symlink.py \
+            tests/hermes_cli/test_skin_cmd.py \
+            tests/hermes_cli/test_skin_engine.py \
+            tests/hermes_cli/test_skin_palettes.py \
+            tests/hermes_cli/test_startup_fast_guards.py \
+            tests/hermes_cli/test_ux_messages_startup.py \
+            tests/hermes_cli/test_memory_provider_migration.py \
+            tests/hermes_cli/test_version_command.py \
+            tests/hermes_cli/test_version_info.py \
+            tests/tools/test_mcp_oauth_user_agent.py
