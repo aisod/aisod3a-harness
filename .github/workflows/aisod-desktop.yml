@@ -20,6 +20,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # The app's version; the harness it runs is versioned separately (v0.1.0 tag).
+  AISOD_DESKTOP_VERSION: 0.2.0
+
 concurrency:
   group: aisod-desktop-${{ github.ref }}
   cancel-in-progress: true
@@ -81,21 +85,29 @@ jobs:
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: pnpm exec electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never
+        run: pnpm exec electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never -c.extraMetadata.version=${{ env.AISOD_DESKTOP_VERSION }}
 
       - name: Package for Windows (folder)
         if: steps.nsis.outcome != 'success'
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: pnpm exec electron-builder --config electron-builder.config.cjs --win dir --x64 --publish never
+        run: pnpm exec electron-builder --config electron-builder.config.cjs --win dir --x64 --publish never -c.extraMetadata.version=${{ env.AISOD_DESKTOP_VERSION }}
 
-      - name: Upload
+      - name: Upload the installer
+        if: steps.nsis.outcome == 'success'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: aisod3a-desktop-windows-x64-setup
+          path: apps/desktop/release/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the app folder
+        if: steps.nsis.outcome != 'success'
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: aisod3a-desktop-windows-x64
-          path: |
-            apps/desktop/release/*.exe
-            apps/desktop/release/win-unpacked/**
+          path: apps/desktop/release/win-unpacked/**
           if-no-files-found: error
           retention-days: 30
