@@ -91,4 +91,7 @@ jobs:
             tests/hermes_cli/test_setup_noninteractive.py \
             tests/hermes_cli/test_setup_model_provider.py \
             tests/hermes_cli/test_setup_prompt_menus.py \
+            tests/hermes_cli/test_anon_auth_core.py \
+            tests/hermes_cli/test_welcome_trial.py \
+            tests/hermes_cli/test_free_tier_offer.py \
             tests/tools/test_mcp_oauth_user_agent.py
