@@ -75,6 +75,10 @@ jobs:
       - name: Install the pinned Electron runtime
         run: node scripts/build/electron-runtime.mjs --source .
 
+      - name: Stamp the app version
+        working-directory: apps/desktop
+        run: npm pkg set "version=${{ env.AISOD_DESKTOP_VERSION }}"
+
       - name: Build the app
         working-directory: apps/desktop
         run: pnpm run build
@@ -85,14 +89,14 @@ jobs:
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: pnpm exec electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never -c.extraMetadata.version=${{ env.AISOD_DESKTOP_VERSION }}
+        run: pnpm exec electron-builder --config electron-builder.config.cjs --win nsis --x64 --publish never
 
       - name: Package for Windows (folder)
         if: steps.nsis.outcome != 'success'
         working-directory: apps/desktop
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-        run: pnpm exec electron-builder --config electron-builder.config.cjs --win dir --x64 --publish never -c.extraMetadata.version=${{ env.AISOD_DESKTOP_VERSION }}
+        run: pnpm exec electron-builder --config electron-builder.config.cjs --win dir --x64 --publish never
 
       - name: Upload the installer
         if: steps.nsis.outcome == 'success'
