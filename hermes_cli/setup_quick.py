@@ -166,6 +166,11 @@ _POWER_FLOWS = {
     "portal": lambda config: _quick_setup_nous_portal(config),
     "own": _own_provider,
 }
+# AISOD 3A: the first run offers Offline / AISOD free / own key instead (hermes_cli/aisod_setup.py).
+from hermes_cli import aisod_setup as _aisod_setup  # noqa: E402
+
+_POWER_ROWS = _aisod_setup.POWER_ROWS
+_POWER_FLOWS = _aisod_setup.POWER_FLOWS
 
 
 def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[str, str]]:
@@ -174,7 +179,9 @@ def first_run_power_rows(config: dict, imported_from: str = "") -> list[tuple[st
     from hermes_cli.welcome_trial import claim_blocker
 
     imported = _imported_model_label(config) if imported_from else ""
-    offered = {"imported": bool(imported), "free": claim_blocker(surface="cli_setup") is None}
+    offered = {"imported": bool(imported)}
+    if "free" in dict(_POWER_ROWS):  # upstream's Nous welcome trial (not on the AISOD menu)
+        offered["free"] = claim_blocker(surface="cli_setup") is None
     return [(key, label.format(label=imported)) for key, label in _POWER_ROWS if offered.get(key, True)]
 
 
@@ -205,18 +212,19 @@ def _print_first_run_primer(config: dict) -> None:
         print_success(f"Hermes is ready. Model: {name}{free}" if name else "Hermes is ready.")
     except AuthError:
         print_warning("No model is set up yet, so Hermes cannot chat. Pick one with: hermes model")
+    from hermes_cli.aisod_brand import brand_text
     print()
     print(color("  When you want more:", Colors.CYAN, Colors.BOLD))
     width = max(len(cmd) for cmd, _ in _PRIMER_ROWS) + 4
     for cmd, what in _PRIMER_ROWS:
-        print(f"    {color(cmd.ljust(width), Colors.YELLOW)}{what}")
+        print(f"    {color(brand_text(cmd).ljust(width), Colors.YELLOW)}{brand_text(what)}")
     _print_macos_fda_tip()
     print()
-    print(f"  Start chatting:  {color('hermes', Colors.GREEN, Colors.BOLD)}")
+    print(f"  Start chatting:  {color(brand_text('hermes'), Colors.GREEN, Colors.BOLD)}")
     print()
 
 
-def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "portal"):
+def _run_first_time_quick_setup(config: dict, hermes_home, is_existing: bool, power: str = "offline"):
     """First run after one answer to "How do you want to power Hermes?" (*power*, a ``_POWER_ROWS``
     key): set up that model, give everything else its recommended default (terminal runs locally,
     no messaging, no service), then print where to go next."""

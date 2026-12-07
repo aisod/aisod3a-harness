@@ -43,15 +43,17 @@ import { DocsLink, FlowPanel, Status } from './flow'
 import { FreeTierSetupNotice } from './free-tier-setup-notice'
 import { DecodedLabel } from './glyph'
 import {
-  FeaturedProviderRow,
+  AisodFreeRow,
+  AisodOfflineRow,
   FireworksProviderRow,
-  LocalModelsProviderRow,
   OpenRouterProviderRow,
   ProviderRow,
   sortProviders
 } from './providers'
 
 export {
+  AisodFreeRow,
+  AisodOfflineRow,
   FeaturedProviderRow,
   FireworksProviderRow,
   KeyProviderRow,
@@ -586,18 +588,6 @@ function Header() {
 
 export const FEATURED_ID = 'nous'
 
-// Stand-in for the Nous row when the OAuth provider list could not be read
-// (it failed or came back empty, which drops the picker onto the key form).
-// Starting sign-in only needs the id; the backend's start reply decides the flow.
-const NOUS_FALLBACK: OAuthProvider = {
-  cli_command: 'hermes auth add nous',
-  docs_url: 'https://portal.nousresearch.com',
-  flow: 'device_code',
-  id: FEATURED_ID,
-  name: 'Nous Portal',
-  status: { logged_in: false }
-}
-
 const SHOW_ALL_KEY = 'hermes-onboarding-show-all-v1'
 
 const readShowAll = () => {
@@ -631,7 +621,11 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     setOnboardingMode('apikey')
   }
 
-  const ordered = useMemo(() => (providers ? sortProviders(providers) : []), [providers])
+  // AISOD 3A: Nous Portal is not offered; offline comes first (AisodOfflineRow below).
+  const ordered = useMemo(
+    () => (providers ? sortProviders(providers).filter(p => p.id !== FEATURED_ID) : []),
+    [providers]
+  )
   const hasOauth = ordered.length > 0
   const apiKeyOptions = useApiKeyCatalog(ctx.scope)
   const select = (p: OAuthProvider) => void startProviderOAuth(p, ctx)
@@ -660,14 +654,12 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
     return <Status>{t.onboarding.lookingUpProviders}</Status>
   }
 
-  const featured = ordered.find(p => p.id === FEATURED_ID) ?? null
-  const rest = featured ? ordered.filter(p => p.id !== FEATURED_ID) : ordered
-  // Collapse the secondary providers behind a disclosure whenever Nous Portal
-  // is present to anchor the choice — otherwise show the full list. The
-  // Fireworks/OpenRouter key rows always live behind the disclosure, so the
-  // toggle is warranted even when there are no other OAuth providers.
-  const collapsible = Boolean(featured)
-  const showRest = !collapsible || showAll
+  // AISOD 3A: offline anchors the choice, AISOD free and OpenRouter follow; the other
+  // providers sit behind the disclosure.
+  const offline = $localModelsEnabled.get()
+  const rest = ordered
+  const collapsible = true
+  const showRest = showAll
 
   // "Run models locally" leaves the picker for Settings -> Providers ->
   // Local Models, where install/download live. First-run: persist the skip
@@ -687,20 +679,16 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
   return (
     <div className="grid gap-2">
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
-        {featured ? <FeaturedProviderRow onSelect={select} provider={featured} /> : null}
-        {/* The no-account path: everything runs on this machine. Shipped
-            behind the --local launch flag. (Fireworks moved into the
-            expanded list on main.) */}
-        {$localModelsEnabled.get() ? <LocalModelsProviderRow onClick={openLocalModels} /> : null}
+        {/* AISOD 3A: offline first (no account, no internet), then AISOD free, then a key. */}
+        {offline ? <AisodOfflineRow onClick={openLocalModels} /> : null}
+        <AisodFreeRow />
+        <OpenRouterProviderRow onClick={() => openKeyForm('OPENROUTER_API_KEY')} />
         {showRest ? (
           <>
-            {/* Fireworks leads the expanded list, matching CANONICAL_PROVIDERS
-                (Nous → Fireworks), but stays hidden until the user opens it. */}
-            <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
             {rest.map(p => (
               <ProviderRow key={p.id} onSelect={select} provider={p} />
             ))}
-            <OpenRouterProviderRow onClick={() => openKeyForm('OPENROUTER_API_KEY')} />
+            <FireworksProviderRow onClick={() => openKeyForm('FIREWORKS_API_KEY')} />
           </>
         ) : null}
       </div>
@@ -751,11 +739,12 @@ function KeyFormStep({
   onSelect: (provider: OAuthProvider) => void
   providers: OAuthProvider[]
 }) {
-  const nous = localEndpoint ? null : (providers.find(p => p.id === FEATURED_ID) ?? NOUS_FALLBACK)
+  // AISOD 3A: no Nous Portal row above the key form.
+  void providers
+  void onSelect
 
   return (
     <div className="grid gap-3">
-      {nous ? <FeaturedProviderRow onSelect={onSelect} provider={nous} /> : null}
       <ApiKeyForm
         canGoBack={hasOauth && !localEndpoint}
         initialEnvKey={localEndpoint ? 'OPENAI_BASE_URL' : initialEnvKey}

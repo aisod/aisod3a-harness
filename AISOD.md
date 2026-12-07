@@ -94,6 +94,13 @@ User-Agent helper, identity sentence). Upstream files only import from it:
 | Installers | `setup-aisod3a.ps1`, `setup-aisod3a.sh` (new) | wrap `setup-hermes.*` unchanged |
 | Source launcher | `aisod3a` (new) | same as `./hermes` |
 | README, LICENSE | `README.md` (rewritten), `LICENSE` (Nous copyright kept, AISOD line added) | |
+| Setup/config wizard text (`Hermes` → `AISOD 3A`, `hermes <cmd>` → `aisod3a <cmd>`, ☤ → ◆) | `hermes_cli/cli_output.py`, `hermes_cli/setup.py` | every `print_*` line, section header, banner row and menu question goes through `brand_text()` / `brand_box_line()`; paths, env vars, `hermes-agent` and Hermes Cloud are left alone |
+| First-run model menu: **Offline on this computer** / **AISOD free (online)** / **My own API key** (OpenRouter, Anthropic, OpenAI); no Nous welcome trial or Nous Portal | `hermes_cli/setup_quick.py` → `hermes_cli/aisod_setup.py` (new) | `_POWER_ROWS` / `_POWER_FLOWS` re-bound to `aisod_setup.POWER_ROWS` / `POWER_FLOWS` |
+| "Not configured yet" first-run prompt | `hermes_cli/main.py` | `_first_run_setup_guard` names AISOD 3A and `aisod3a setup` |
+| Shared-metrics offer to Nous at the end of setup | `hermes_cli/setup.py` | skipped while `aisod_brand.OFFER_UPSTREAM_METRICS` is `False` |
+| Desktop app name, app id, MSIX id | `apps/desktop/product-identity.cjs` | `AISOD 3A`, `tech.aisod.aisod3a`, `AISOD.Aisod3A` (installs beside an upstream Hermes app) |
+| Desktop text in every bundled language | `apps/desktop/src/i18n/catalog.ts` → `apps/desktop/src/i18n/aisod-brand.ts` (new) | `brandCatalog()` over `TRANSLATIONS`; English onboarding text from `AISOD_ONBOARDING_EN` |
+| Desktop first-run picker: offline first, AISOD free (coming soon), OpenRouter, others behind "Other providers"; no Nous Portal row | `apps/desktop/src/components/onboarding/index.tsx`, `providers.tsx` | `AisodOfflineRow`, `AisodFreeRow`; `nous` filtered out of the provider list |
 
 Deliberately **not** changed (skeleton):
 
@@ -109,8 +116,17 @@ Deliberately **not** changed (skeleton):
 - Deep links to the upstream docs site. `3a.aisod.tech` is live, but `3a.aisod.tech/docs` returns 404 and
   `docs.3a.aisod.tech` does not resolve, so re-pointing those links now would break them.
   `aisod_brand.DOCS_URL` still points upstream for the same reason.
-- The desktop app (`apps/desktop`), the dashboard (`web/`), the docs site (`website/`), the translated
-  READMEs and `assets/banner.png`. Brand them when AISOD ships those surfaces.
+- The dashboard (`web/`), the docs site (`website/`), the translated READMEs and `assets/banner.png`.
+  Brand them when AISOD ships those surfaces. The desktop app's icons are still upstream's.
+
+### AISOD Portal (planned)
+
+The first-run menu's **AISOD free (online)** route expects an OpenAI-compatible API at
+`aisod_brand.PORTAL_API_BASE` (`https://3a.aisod.tech/api/v1`, override with `AISOD_PORTAL_API_BASE`) and a
+sign-in page at `PORTAL_URL` (override with `AISOD_PORTAL_URL`). Until that API answers, the CLI says the
+portal is not open yet and offers Offline or an own key, and the desktop shows the row as "Coming soon".
+Plan: a Lovable-built portal (accounts, free keys, usage caps) whose edge function forwards requests to a
+provider AISOD pays for (Lovable's own AI connector cannot be resold to third parties under its terms).
 
 ## 4. Defaults that still send users to Nous Research (owner decisions)
 

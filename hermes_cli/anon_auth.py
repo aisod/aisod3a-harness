@@ -161,9 +161,11 @@ def guest_allowed() -> bool:
     except Exception:  # config unreadable: keep today's behaviour (no guest) rather than mint
         logger.debug("guest: config unreadable, treating nous.guest as false", exc_info=True)
         return False
+    from hermes_cli.aisod_brand import NOUS_GUEST_DEFAULT  # AISOD 3A: off unless nous.guest is set
+
     if not isinstance(nous_cfg, dict):
-        return True
-    return bool(nous_cfg.get("guest", True))
+        return NOUS_GUEST_DEFAULT
+    return bool(nous_cfg.get("guest", NOUS_GUEST_DEFAULT))
 
 
 def is_guest_state(state: Any) -> bool:

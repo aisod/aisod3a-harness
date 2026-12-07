@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
+import { $localModelsEnabled } from '@/store/local-models-flag'
 import { $desktopOnboarding, type DesktopOnboardingState, type OnboardingContext } from '@/store/onboarding'
 import { makeOAuthProvider } from '@/test/oauth-provider'
 import type { OAuthProvider } from '@/types/hermes'
@@ -26,6 +27,7 @@ const ctx: OnboardingContext = { requestGateway: async () => undefined as never 
 
 afterEach(() => {
   cleanup()
+  $localModelsEnabled.set(false)
 
   try {
     window.localStorage.clear()
@@ -48,14 +50,17 @@ afterEach(() => {
 })
 
 describe('onboarding Picker', () => {
-  it('features Nous Portal and hides other providers behind a disclosure', () => {
+  it('leads with offline, then AISOD free and OpenRouter; no Nous Portal', () => {
+    $localModelsEnabled.set(true)
     setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude'), makeOAuthProvider('nous', 'Nous Portal')])
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Nous Portal')).toBeTruthy()
+    expect(screen.getByText('Offline on this computer')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
-    // Fireworks stays behind the disclosure with the other alternatives; only
-    // Nous Portal is visible before the user expands the list.
+    expect(screen.getByText('AISOD free (online)')).toBeTruthy()
+    expect(screen.getByText('Coming soon')).toBeTruthy()
+    expect(screen.getByText('OpenRouter')).toBeTruthy()
+    expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.queryByText('Fireworks AI')).toBeNull()
     expect(screen.queryByText('Anthropic Account')).toBeNull()
 
@@ -63,21 +68,17 @@ describe('onboarding Picker', () => {
 
     expect(screen.getByText('Fireworks AI')).toBeTruthy()
     expect(screen.getByText('Anthropic Account')).toBeTruthy()
+    expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy()
   })
 
-  it('shows every provider directly when Nous Portal is absent', () => {
-    setProviders([
-      makeOAuthProvider('anthropic', 'Anthropic Claude'),
-      makeOAuthProvider('openai-codex', 'OpenAI Codex / ChatGPT')
-    ])
+  it('shows no offline row where local models are unavailable', () => {
+    $localModelsEnabled.set(false)
+    setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude')])
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    expect(screen.getByText('Anthropic Account')).toBeTruthy()
-    expect(screen.getByText('ChatGPT or Codex Subscription')).toBeTruthy()
-    expect(screen.queryByText('Other sign-in options')).toBeNull()
-    expect(screen.queryByText('Recommended')).toBeNull()
+    expect(screen.queryByText('Offline on this computer')).toBeNull()
+    expect(screen.getByText('AISOD free (online)')).toBeTruthy()
   })
 
   it('offers "choose later" on first run and persists the skip', () => {
@@ -92,21 +93,13 @@ describe('onboarding Picker', () => {
     expect(window.localStorage.getItem('hermes-onboarding-skipped-v1')).toBe('1')
   })
 
-  it('keeps Nous Portal on top of the key form when the provider list failed to load', () => {
-    // A failed/empty OAuth list drops the picker onto the key form with no way back.
+  it('shows the key form without a Nous Portal row when the provider list failed to load', () => {
     setProviders([])
     $desktopOnboarding.set({ ...$desktopOnboarding.get(), mode: 'apikey' })
     render(<Picker ctx={ctx} />)
 
-    expect(screen.getByText('Nous Portal')).toBeTruthy()
-    expect(screen.getByText('Recommended')).toBeTruthy()
-    expect(screen.getByText('Fireworks AI')).toBeTruthy()
-    cleanup()
-
-    // The custom-endpoint form is a deliberate destination: no Nous row there.
-    $desktopOnboarding.set({ ...$desktopOnboarding.get(), localEndpoint: true })
-    render(<Picker ctx={ctx} />)
     expect(screen.queryByText('Nous Portal')).toBeNull()
+    expect(screen.getByText('Fireworks AI')).toBeTruthy()
   })
 
   it('hides "choose later" in manual (add-provider) mode', () => {

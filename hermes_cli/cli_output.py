@@ -3,28 +3,29 @@
 import sys
 
 from agent.i18n import t
+from hermes_cli.aisod_brand import brand_text as _brand  # AISOD 3A: wizard text names AISOD 3A
 from hermes_cli.colors import Colors, color
 from hermes_cli.secret_prompt import masked_secret_prompt
 
 
 def print_info(text: str) -> None:
-    print(color(f"  {text}", Colors.DIM))
+    print(color(f"  {_brand(text)}", Colors.DIM))
 
 
 def print_success(text: str) -> None:
-    print(color(f"✓ {text}", Colors.GREEN))
+    print(color(f"✓ {_brand(text)}", Colors.GREEN))
 
 
 def print_warning(text: str) -> None:
-    print(color(f"⚠ {text}", Colors.YELLOW))
+    print(color(f"⚠ {_brand(text)}", Colors.YELLOW))
 
 
 def print_error(text: str) -> None:
-    print(color(f"✗ {text}", Colors.RED))
+    print(color(f"✗ {_brand(text)}", Colors.RED))
 
 
 def print_header(text: str) -> None:
-    print(color(f"\n  {text}", Colors.YELLOW))
+    print(color(f"\n  {_brand(text)}", Colors.YELLOW))
 
 
 def print_truncated(more: int | None, hint: str = "") -> None:

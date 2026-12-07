@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { fieldCopyForSchemaKey } from '@/app/settings/field-copy'
 
 import { TRANSLATIONS } from './catalog'
+
+const zh = TRANSLATIONS.zh // AISOD 3A: the branded catalog the runtime serves
 import { setRuntimeI18nLocale, translateNow } from './runtime'
-import { zh } from './zh'
 
 describe('desktop i18n runtime translator', () => {
   beforeEach(() => {

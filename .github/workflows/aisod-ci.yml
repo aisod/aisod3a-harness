@@ -68,6 +68,7 @@ jobs:
             tests/agent/test_legacy_cli.py \
             tests/agent/test_prompt_builder.py \
             tests/agent/test_soul_md_profile_isolation.py \
+            tests/hermes_cli/test_aisod_setup.py \
             tests/hermes_cli/test_banner.py \
             tests/hermes_cli/test_banner_skills.py \
             tests/hermes_cli/test_cli_skin_integration.py \
@@ -81,4 +82,16 @@ jobs:
             tests/hermes_cli/test_memory_provider_migration.py \
             tests/hermes_cli/test_version_command.py \
             tests/hermes_cli/test_version_info.py \
+            tests/hermes_cli/test_cli_output.py \
+            tests/hermes_cli/test_setup.py \
+            tests/hermes_cli/test_setup_quick_import.py \
+            tests/hermes_cli/test_setup_blank_slate.py \
+            tests/hermes_cli/test_setup_telemetry.py \
+            tests/hermes_cli/test_setup_reconfigure.py \
+            tests/hermes_cli/test_setup_noninteractive.py \
+            tests/hermes_cli/test_setup_model_provider.py \
+            tests/hermes_cli/test_setup_prompt_menus.py \
+            tests/hermes_cli/test_anon_auth_core.py \
+            tests/hermes_cli/test_welcome_trial.py \
+            tests/hermes_cli/test_free_tier_offer.py \
             tests/tools/test_mcp_oauth_user_agent.py
