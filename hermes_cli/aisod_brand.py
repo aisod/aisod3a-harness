@@ -10,6 +10,7 @@ upstream files only carry one-line hooks into it.  See AISOD.md.
 
 from __future__ import annotations
 
+import re
 from typing import Any
 
 PRODUCT_NAME = "AISOD 3A"
@@ -28,6 +29,42 @@ TAGLINE = "AI agents for Africa"
 BRAND_BLUE = "#3B5BDB"
 
 DESCRIPTION = f"{PRODUCT_NAME} - AI assistant with tool-calling capabilities ({CREDIT_LINE})"
+
+# The AISOD Portal: free AISOD keys on an OpenAI-compatible API (see AISOD.md, "AISOD Portal").
+# Overridable with AISOD_PORTAL_URL / AISOD_PORTAL_API_BASE until the portal has its final home.
+PORTAL_URL = f"{HOMEPAGE_URL}/portal"
+PORTAL_API_BASE = f"{HOMEPAGE_URL}/api/v1"
+PORTAL_DEFAULT_MODEL = "aisod/free"
+
+# Upstream asks first-run users to send usage metrics to Nous Research. AISOD 3A users never
+# signed up with Nous, so the setup wizard does not ask (shared metrics stay off).
+OFFER_UPSTREAM_METRICS = False
+
+
+# --- user-visible text of the setup/config wizards ---------------------------------------------
+# Upstream prints "Hermes" and `hermes <cmd>` in its wizard output; the wizard's print helpers pass
+# each line through brand_text() so the AISOD names show without editing every upstream string.
+# Paths (~/.hermes, HERMES_HOME), package names (hermes-agent) and "Hermes Cloud" are left alone.
+_NAME_RE = re.compile(r"\bHermes(?: Agent)?\b(?! Cloud)")
+_CMD_RE = re.compile(r"(?<![\w./\\~-])hermes(?=(?: [a-z]| ?[`'\")]|$|[.,:;]))")
+
+
+def brand_text(text: str) -> str:
+    """``Hermes``/``Hermes Agent`` → ``AISOD 3A``; the ``hermes`` command → ``aisod3a``; ☤ → ◆."""
+    if not isinstance(text, str) or ("ermes" not in text and "☤" not in text):
+        return text
+    text = _NAME_RE.sub(PRODUCT_NAME, text.replace("☤", "◆"))
+    return _CMD_RE.sub(CLI_COMMAND, text)
+
+
+def brand_box_line(line: str) -> str:
+    """brand_text() for one ``│ … │`` banner row, re-padded so the right border stays put."""
+    branded = brand_text(line)
+    if branded == line or not (line.startswith("│") and line.endswith("│")):
+        return branded
+    inner = branded[1:-1].rstrip()
+    width = len(line) - 2
+    return "│" + (inner.ljust(width) if len(inner) <= width else inner[:width]) + "│"
 
 
 def version_label(version: str, suffix: str = "") -> str:

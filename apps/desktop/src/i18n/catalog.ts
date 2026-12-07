@@ -1,3 +1,4 @@
+import { brandCatalog, withAisodOnboarding } from './aisod-brand'
 import { ar } from './ar'
 import { de } from './de'
 import { en } from './en'
@@ -12,8 +13,9 @@ import { zhHant } from './zh-hant'
 /** The catalogs compiled into the app. Runtime-registered languages (plugin
  *  packs, backend `.desktop.yaml` packs) are NOT here — resolve through
  *  `resolveTranslations()` in `./registry`, which layers them over these. */
-export const TRANSLATIONS: Record<BundledLocale, Translations> = {
-  en,
+// AISOD 3A: every bundled catalog names AISOD 3A (./aisod-brand.ts).
+export const TRANSLATIONS: Record<BundledLocale, Translations> = brandCatalog({
+  en: withAisodOnboarding(en),
   zh,
   'zh-hant': zhHant,
   ja,
@@ -22,7 +24,7 @@ export const TRANSLATIONS: Record<BundledLocale, Translations> = {
   fr,
   de,
   es
-}
+})
 
 export const BUNDLED_LOCALES = Object.keys(TRANSLATIONS) as readonly BundledLocale[]
 

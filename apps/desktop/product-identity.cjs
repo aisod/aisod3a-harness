@@ -8,17 +8,19 @@
 /// <reference types="node" />
 'use strict'
 
+// AISOD 3A: the app is named AISOD 3A and has its own app id, so it installs beside an
+// upstream Hermes app instead of replacing it (see AISOD.md).
 const variants = {
-  '': { display: 'Hermes', kebab: 'hermes', pascal: 'Hermes' },
+  '': { display: 'AISOD 3A', kebab: 'aisod3a', pascal: 'Aisod3A' },
   light: {
-    display: 'Hermes Light',
-    kebab: 'hermes-light',
-    pascal: 'HermesLight'
+    display: 'AISOD 3A Light',
+    kebab: 'aisod3a-light',
+    pascal: 'Aisod3ALight'
   },
   bundled: {
-    display: 'Hermes Agent',
-    kebab: 'hermes-bundled',
-    pascal: 'HermesBundled'
+    display: 'AISOD 3A',
+    kebab: 'aisod3a-bundled',
+    pascal: 'Aisod3ABundled'
   }
 }
 
@@ -73,14 +75,14 @@ const identity = {
   store,
   light,
   displayName,
-  appId: `com.nousresearch.${name.kebab}${kebabSuffix}`,
+  appId: `tech.aisod.${name.kebab}${kebabSuffix}`,
   // Store and commit builds do not publish a release feed.
   channel: store || buildCommit ? null : light ? (canary ? 'light-canary' : 'light') : (canary ? 'canary' : 'latest'),
   appNamePascal: `${name.pascal}${pascalSuffix}`,
   artifactNamePascal: name.pascal,
   windowsExecutableName: kebabSuffix ? cliName : displayName,
   cliName,
-  msixAppIdWithOrg: `NousResearch.${name.pascal}${pascalSuffix}`,
+  msixAppIdWithOrg: `AISOD.${name.pascal}${pascalSuffix}`,
   ...(store
     ? {
         storeMsix: {

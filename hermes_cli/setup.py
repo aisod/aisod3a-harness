@@ -24,6 +24,7 @@ from hermes_cli.config import (
     cfg_get, DEFAULT_CONFIG, get_hermes_home, get_config_path, get_env_path, load_config, save_config,
     save_env_value, remove_env_value, get_env_value, ensure_hermes_home,
 )
+from hermes_cli import aisod_brand as _aisod_brand
 from hermes_cli.colors import Colors, color
 from hermes_cli.cli_output import print_error, print_info, print_success, print_warning
 from hermes_cli.secret_prompt import masked_secret_prompt
@@ -43,7 +44,7 @@ def print_header(title: str, *, gap: bool = False):
     if gap:
         print()
     print()
-    print(color(f"◆ {title}", Colors.CYAN, Colors.BOLD))
+    print(color(f"◆ {_aisod_brand.brand_text(title)}", Colors.CYAN, Colors.BOLD))  # AISOD 3A
 
 
 def _info(*lines: str | None) -> None:
@@ -269,6 +270,7 @@ def prompt_choice(question: str, choices: list, default: int = 0, description: s
     """Prompt for a choice from a list with arrow key navigation. Escape cancels an active setup
     wizard; outside setup it keeps the default (the curses component owns its own numbered
     fallback, so a cancel result must never open another prompt). Ctrl+C exits the wizard."""
+    question = _aisod_brand.brand_text(question)  # AISOD 3A
     idx = _curses_prompt_choice(question, choices, default, description=description)
     if idx < 0:
         return default
@@ -367,7 +369,7 @@ def _print_banner(*lines: str) -> None:
     print()
     print(color("┌─────────────────────────────────────────────────────────┐", Colors.MAGENTA))
     for line in lines:
-        print(color(line, Colors.MAGENTA))
+        print(color(_aisod_brand.brand_box_line(line), Colors.MAGENTA))  # AISOD 3A
     print(color("└─────────────────────────────────────────────────────────┘", Colors.MAGENTA))
 
 
@@ -768,7 +770,8 @@ def _record_setup_completed(config: dict) -> None:
     shared-metrics offer runs first: a user who opts in now is counted; the API checks enablement."""
     from hermes_cli.observability.shared_metrics_consent import offer_consent_if_undecided
 
-    offer_consent_if_undecided(config)
+    if _aisod_brand.OFFER_UPSTREAM_METRICS:  # AISOD 3A: never ask to send metrics to Nous
+        offer_consent_if_undecided(config)
     from hermes_cli.observability.shared_metrics_events import record_setup_completed
     model = config.get("model")
     record_setup_completed(surface="cli", provider=model.get("provider") if isinstance(model, dict) else None)

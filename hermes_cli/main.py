@@ -1443,12 +1443,14 @@ def _start_chat_background_prefetch() -> None:
 
 def _first_run_setup_guard(args) -> None:
     """No provider configured: offer `hermes setup` (TTY) or exit 1 with guidance."""
+    from hermes_cli import aisod_brand as _aisod_brand  # AISOD 3A
+
     print()
     print(
-        "It looks like Hermes isn't configured yet -- no API keys or providers found."
+        f"It looks like {_aisod_brand.PRODUCT_NAME} isn't configured yet -- no model is set up."  # AISOD 3A
     )
     print()
-    print("  Run:  hermes setup")
+    print(f"  Run:  {_aisod_brand.CLI_COMMAND} setup")
     print()
 
     from hermes_cli.setup import (
@@ -1470,7 +1472,7 @@ def _first_run_setup_guard(args) -> None:
         cmd_setup(args)
         return
     print()
-    print("You can run 'hermes setup' at any time to configure.")
+    print(f"You can run '{_aisod_brand.CLI_COMMAND} setup' at any time to configure.")  # AISOD 3A
     sys.exit(1)
 
 
