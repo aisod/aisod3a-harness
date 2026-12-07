@@ -40,6 +40,11 @@ PORTAL_DEFAULT_MODEL = "aisod/free"
 # signed up with Nous, so the setup wizard does not ask (shared metrics stay off).
 OFFER_UPSTREAM_METRICS = False
 
+# Upstream mints a Nous guest identity and claims a Nous welcome trial on a fresh machine (desktop
+# first run, "Free, start now" in setup). AISOD 3A users get offline / AISOD free / own key instead,
+# so the Nous guest is off unless config.yaml sets ``nous: {guest: true}``.
+NOUS_GUEST_DEFAULT = False
+
 
 # --- user-visible text of the setup/config wizards ---------------------------------------------
 # Upstream prints "Hermes" and `hermes <cmd>` in its wizard output; the wizard's print helpers pass

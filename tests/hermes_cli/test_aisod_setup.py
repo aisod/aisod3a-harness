@@ -111,3 +111,12 @@ def test_setup_does_not_offer_upstream_metrics(monkeypatch):
                         lambda **_kw: None)
     setup._record_setup_completed({"model": {"provider": "custom"}})
     assert asked == []
+
+
+def test_nous_guest_is_off_by_default(monkeypatch):
+    from hermes_cli import anon_auth
+
+    monkeypatch.setattr("hermes_cli.config.load_config_readonly", lambda: {})
+    assert anon_auth.guest_allowed() is False
+    monkeypatch.setattr("hermes_cli.config.load_config_readonly", lambda: {"nous": {"guest": True}})
+    assert anon_auth.guest_allowed() is True

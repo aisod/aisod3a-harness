@@ -88,7 +88,7 @@ def is_interactive_stdin() -> bool:
 def print_noninteractive_setup_guidance(reason: str | None = None) -> None:
     """Print guidance for headless/non-interactive setup flows."""
     print()
-    print(color("☤ Hermes Setup — Non-interactive mode", Colors.CYAN, Colors.BOLD))
+    print(color(_aisod_brand.brand_text("☤ Hermes Setup — Non-interactive mode"), Colors.CYAN, Colors.BOLD))  # AISOD 3A
     print()
     if reason:
         print_info(reason)

@@ -1,12 +1,14 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
-import { en } from '@/i18n/en'
+import { TRANSLATIONS } from '@/i18n/catalog'
 import { $freeTierStatus, freeTierSetupFailure } from '@/store/free-tier'
 import type { OnboardingContext } from '@/store/onboarding'
 import type { FreeTierStatus } from '@/types/hermes'
 
 import { FreeTierSetupNotice, setupFailureCopy } from './free-tier-setup-notice'
+
+const en = TRANSLATIONS.en // AISOD 3A: the branded catalog the app renders
 
 const NO_IDENTITY: FreeTierStatus = {
   available: false,
