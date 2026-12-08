@@ -1,5 +1,5 @@
 import { RowButton } from '@/components/ui/row-button'
-import { AISOD_FREE_PITCH, AISOD_FREE_SOON, AISOD_FREE_TITLE } from '@/i18n/aisod-brand'
+import { AISOD_FREE_BADGE, AISOD_FREE_PITCH, AISOD_FREE_TITLE } from '@/i18n/aisod-brand'
 import { useI18n } from '@/i18n'
 import { Check, ChevronRight, Terminal } from '@/lib/icons'
 import { PROVIDER_DISPLAY_NAMES } from '@/lib/model-status-label'
@@ -151,20 +151,25 @@ export function AisodOfflineRow({ onClick }: { onClick: () => void }) {
   )
 }
 
-/** AISOD 3A: the AISOD Portal's free online key. Shown, not clickable, until the portal opens. */
-export function AisodFreeRow() {
+/** AISOD 3A: the AISOD Portal's free online key (opens the key form on the AISOD free option). */
+export function AisodFreeRow({ onClick }: { onClick: () => void }) {
   return (
-    <div className="flex w-full items-center justify-between gap-3 rounded-[6px] px-3 py-2.5 text-left opacity-70">
+    <button
+      className="group flex w-full items-center justify-between gap-3 rounded-[6px] px-3 py-2.5 text-left transition-colors hover:bg-accent/50"
+      onClick={onClick}
+      type="button"
+    >
       <div className="min-w-0">
         <div className="flex items-center gap-2">
           <span className="text-[length:var(--conversation-text-font-size)] font-semibold">{AISOD_FREE_TITLE}</span>
           <span className="inline-flex items-center gap-1 bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary">
-            {AISOD_FREE_SOON}
+            {AISOD_FREE_BADGE}
           </span>
         </div>
         <p className="mt-1 text-xs leading-5 text-muted-foreground">{AISOD_FREE_PITCH}</p>
       </div>
-    </div>
+      <ChevronRight className="size-4 shrink-0 text-muted-foreground transition group-hover:translate-x-0.5" />
+    </button>
   )
 }
 

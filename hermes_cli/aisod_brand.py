@@ -17,6 +17,7 @@ PRODUCT_NAME = "AISOD 3A"
 PRODUCT_LONG_NAME = "AISOD 3A Harness"
 CLI_COMMAND = "aisod3a"
 ORG_NAME = "AISOD"
+COMPANY_LINE = "By AISOD Infrastructure PTY Ltd (aisod.tech)"
 HOMEPAGE_URL = "https://3a.aisod.tech"
 # AISOD docs are not hosted yet (3a.aisod.tech/docs is 404), so docs links stay upstream.
 DOCS_URL = "https://hermes-agent.nousresearch.com/docs"
@@ -32,8 +33,10 @@ DESCRIPTION = f"{PRODUCT_NAME} - AI assistant with tool-calling capabilities ({C
 
 # The AISOD Portal: free AISOD keys on an OpenAI-compatible API (see AISOD.md, "AISOD Portal").
 # Overridable with AISOD_PORTAL_URL / AISOD_PORTAL_API_BASE until the portal has its final home.
-PORTAL_URL = f"{HOMEPAGE_URL}/portal"
-PORTAL_API_BASE = f"{HOMEPAGE_URL}/api/v1"
+# Live on Lovable (project "AISOD Portal"); move to 3a.aisod.tech once that domain points at it.
+PORTAL_HOME = "https://aisod-portal.lovable.app"
+PORTAL_URL = f"{PORTAL_HOME}/portal"
+PORTAL_API_BASE = f"{PORTAL_HOME}/api/public/v1"
 PORTAL_DEFAULT_MODEL = "aisod/free"
 
 # Upstream asks first-run users to send usage metrics to Nous Research. AISOD 3A users never
@@ -99,7 +102,8 @@ BANNER_HERO = """\
 [#4A3DF0]⠀⠀▄█████⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀█████▄⠀⠀⠀⠀[/]
 [#4A3DF0]⠀▀▀▀▀▀▀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▀▀▀▀▀▀⠀⠀⠀[/]
 [dim #8D97AB]⠀⠀⠀⠀AI⠀agents⠀for⠀Africa⠀⠀⠀⠀⠀⠀[/]
-[dim #6B7385]⠀⠀⠀⠀⠀⠀⠀⠀⠀by⠀AISOD⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+[dim #6B7385]⠀⠀⠀By⠀AISOD⠀Infrastructure⠀⠀⠀⠀[/]
+[dim #6B7385]⠀⠀⠀⠀PTY⠀Ltd⠀·⠀aisod.tech⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
 
 BRANDING: dict[str, str] = {
     "agent_name": PRODUCT_NAME,
@@ -152,7 +156,7 @@ def user_agent(upstream_ua: str, version: str) -> str:
 # HERMES_IDENTITY_LEAD; AISOD 3A swaps only that sentence and says plainly what
 # it is built on.
 HERMES_IDENTITY_LEAD = "You are Hermes Agent, built by Nous Research."
-IDENTITY_LEAD = f"You are {PRODUCT_NAME}, an AI agent by {ORG_NAME}, built on {UPSTREAM_NAME} by {UPSTREAM_AUTHOR}."
+IDENTITY_LEAD = f"You are {PRODUCT_NAME}, an AI agent by AISOD Infrastructure PTY Ltd (aisod.tech), built on {UPSTREAM_NAME} by {UPSTREAM_AUTHOR}."
 
 
 def brand_identity(text: str) -> str:

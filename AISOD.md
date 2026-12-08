@@ -119,14 +119,23 @@ Deliberately **not** changed (skeleton):
 - The dashboard (`web/`), the docs site (`website/`), the translated READMEs and `assets/banner.png`.
   Brand them when AISOD ships those surfaces. The desktop app's icons are still upstream's.
 
-### AISOD Portal (planned)
+### AISOD Portal
 
-The first-run menu's **AISOD free (online)** route expects an OpenAI-compatible API at
-`aisod_brand.PORTAL_API_BASE` (`https://3a.aisod.tech/api/v1`, override with `AISOD_PORTAL_API_BASE`) and a
-sign-in page at `PORTAL_URL` (override with `AISOD_PORTAL_URL`). Until that API answers, the CLI says the
-portal is not open yet and offers Offline or an own key, and the desktop shows the row as "Coming soon".
-Plan: a Lovable-built portal (accounts, free keys, usage caps) whose edge function forwards requests to a
-provider AISOD pays for (Lovable's own AI connector cannot be resold to third parties under its terms).
+The **AISOD Portal** (Lovable project "AISOD Portal", https://aisod-portal.lovable.app) gives people a free
+AISOD key (`aisod-...`). The key works on the portal's OpenAI-compatible API at `aisod_brand.PORTAL_API_BASE`
+(`https://aisod-portal.lovable.app/api/public/v1`, override with `AISOD_PORTAL_API_BASE`), model `aisod/free`.
+- **CLI:** `aisod3a setup` → "AISOD free (online)" opens `PORTAL_URL` and asks for the key.
+- **Desktop:** the "AISOD free (online)" row opens the key form on the AISOD free option. It saves the key as a
+  custom endpoint (base URL + key + `aisod/free`).
+- **Upstream:** the portal forwards requests to an OpenAI-compatible provider that AISOD pays for, set by the
+  `UPSTREAM_API_KEY` secret and the admin settings (default OpenRouter free models). It never forwards to
+  Lovable's own AI gateway, which Lovable's terms do not allow handing to outside apps.
+- **Until the upstream key is set:** `/models` answers 503 "not live yet", the CLI says the portal is not open
+  yet, and it offers Offline or the user's own key.
+- **Limits:** per key and portal-wide daily request limits, plus an output-token cap, all on the portal's
+  `/admin` page. The first account created there is the admin.
+- **Later:** move the portal to 3a.aisod.tech by pointing the domain at the Lovable project, then update
+  `PORTAL_HOME`.
 
 ## 4. Defaults that still send users to Nous Research (owner decisions)
 

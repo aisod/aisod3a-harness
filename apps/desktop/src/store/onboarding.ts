@@ -1,3 +1,4 @@
+import { AISOD_PORTAL_API_BASE, AISOD_PORTAL_KEY_ENV, AISOD_PORTAL_MODEL } from '@/i18n/aisod-brand'
 import type { ModelOptionProvider } from '@hermes/shared'
 import { atom } from 'nanostores'
 
@@ -1268,6 +1269,11 @@ export async function saveOnboardingApiKey(
   // ignores OPENAI_BASE_URL.
   if (envKey === 'OPENAI_BASE_URL') {
     return saveOnboardingLocalEndpoint(trimmed, endpointApiKey?.trim() ?? '', ctx, modelName)
+  }
+
+  // AISOD 3A: the AISOD free key is a key for the AISOD Portal's OpenAI-compatible API.
+  if (envKey === AISOD_PORTAL_KEY_ENV) {
+    return saveOnboardingLocalEndpoint(AISOD_PORTAL_API_BASE, trimmed, ctx, AISOD_PORTAL_MODEL)
   }
 
   // No key validation here on purpose: we previously live-probed the key and
