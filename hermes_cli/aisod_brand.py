@@ -26,7 +26,7 @@ UPSTREAM_AUTHOR = "Nous Research"
 UPSTREAM_REPO_URL = "https://github.com/NousResearch/hermes-agent"
 CREDIT_LINE = f"Built on {UPSTREAM_NAME} by {UPSTREAM_AUTHOR} (MIT)"
 TAGLINE = "AI agents for Africa"
-BRAND_BLUE = "#3B5BDB"
+BRAND_BLUE = "#0F92CF"  # AISOD ocean; the mark runs #4FE3DC (teal) to #4A3DF0 (indigo)
 
 DESCRIPTION = f"{PRODUCT_NAME} - AI assistant with tool-calling capabilities ({CREDIT_LINE})"
 
@@ -78,21 +78,28 @@ def version_label(version: str, suffix: str = "") -> str:
 
 
 BANNER_LOGO = """\
-[bold #5C7CFA] █████╗  ██╗ ███████╗  ██████╗  ██████╗      ██████╗   █████╗ [/]
-[bold #5C7CFA]██╔══██╗ ██║ ██╔════╝ ██╔═══██╗ ██╔══██╗     ╚════██╗ ██╔══██╗[/]
-[#4C6EF5]███████║ ██║ ███████╗ ██║   ██║ ██║  ██║      █████╔╝ ███████║[/]
-[#4C6EF5]██╔══██║ ██║ ╚════██║ ██║   ██║ ██║  ██║      ╚═══██╗ ██╔══██║[/]
-[#3B5BDB]██║  ██║ ██║ ███████║ ╚██████╔╝ ██████╔╝     ██████╔╝ ██║  ██║[/]
-[#3B5BDB]╚═╝  ╚═╝ ╚═╝ ╚══════╝  ╚═════╝  ╚═════╝      ╚═════╝  ╚═╝  ╚═╝[/]"""
+[bold #4FE3DC] █████╗  ██╗ ███████╗  ██████╗  ██████╗      ██████╗   █████╗ [/]
+[bold #22B6C6]██╔══██╗ ██║ ██╔════╝ ██╔═══██╗ ██╔══██╗     ╚════██╗ ██╔══██╗[/]
+[#0F92CF]███████║ ██║ ███████╗ ██║   ██║ ██║  ██║      █████╔╝ ███████║[/]
+[#1D72DD]██╔══██║ ██║ ╚════██║ ██║   ██║ ██║  ██║      ╚═══██╗ ██╔══██║[/]
+[#2F53E6]██║  ██║ ██║ ███████║ ╚██████╔╝ ██████╔╝     ██████╔╝ ██║  ██║[/]
+[#4A3DF0]╚═╝  ╚═╝ ╚═╝ ╚══════╝  ╚═════╝  ╚═════╝      ╚═════╝  ╚═╝  ╚═╝[/]"""
 
 BANNER_HERO = """\
-[#5C7CFA]⠀⠀╭──────────────────────╮⠀⠀[/]
-[#5C7CFA]⠀⠀│⠀⠀⠀⠀⠀⠀A I S O D⠀⠀⠀⠀⠀⠀⠀│⠀⠀[/]
-[bold #4C6EF5]⠀⠀│⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀3A⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀│⠀⠀[/]
-[#3B5BDB]⠀⠀╰──────────────────────╯⠀⠀[/]
-[dim #8CA0E8]⠀⠀⠀AI agents for Africa⠀⠀⠀⠀⠀[/]
-[dim #8A8A8A]⠀⠀built on Hermes Agent⠀⠀⠀⠀⠀[/]
-[dim #8A8A8A]⠀⠀⠀⠀by Nous Research⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
+[bold #4FE3DC]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▄▄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[bold #4FE3DC]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▄██▄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[bold #4FE3DC]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▄████▄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[bold #4FE3DC]⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▀▀▀▀▀▀▀▀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#22B6C6]⠀⠀⠀⠀⠀⠀⠀⠀⠀▄▄▄▄▄▄▄▄▄▄⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#0F92CF]⠀⠀⠀⠀⠀⠀⠀⠀████████████⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#0F92CF]⠀⠀⠀⠀⠀⠀⠀█████▀⠀⠀▀█████⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#1D72DD]⠀⠀⠀⠀⠀⠀█████▀⠀⠀⠀⠀▀█████⠀⠀⠀⠀⠀⠀⠀⠀[/]
+[#2F53E6]⠀⠀⠀⠀▄▄▄▄▄▄⠀⠀⠀⠀⠀⠀⠀⠀▄▄▄▄▄▄⠀⠀⠀⠀⠀⠀[/]
+[#2F53E6]⠀⠀⠀▄█████⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀█████▄⠀⠀⠀⠀⠀[/]
+[#4A3DF0]⠀⠀▄█████⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀█████▄⠀⠀⠀⠀[/]
+[#4A3DF0]⠀▀▀▀▀▀▀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀▀▀▀▀▀▀⠀⠀⠀[/]
+[dim #8D97AB]⠀⠀⠀⠀AI⠀agents⠀for⠀Africa⠀⠀⠀⠀⠀⠀[/]
+[dim #6B7385]⠀⠀⠀⠀⠀⠀⠀⠀⠀by⠀AISOD⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀⠀[/]"""
 
 BRANDING: dict[str, str] = {
     "agent_name": PRODUCT_NAME,
@@ -104,10 +111,10 @@ BRANDING: dict[str, str] = {
 }
 
 # Banner colours of the default skin (rest of the upstream palette is kept).
-_DEFAULT_COLORS = {"banner_border": "#364FC7", "banner_title": "#5C7CFA",
-                   "banner_accent": "#4C6EF5", "banner_dim": "#748FFC"}
-_DEFAULT_LIGHT_COLORS = {"banner_border": "#364FC7", "banner_title": "#3B5BDB",
-                         "banner_accent": "#364FC7", "banner_dim": "#4C6EF5"}
+_DEFAULT_COLORS = {"banner_border": "#1D72DD", "banner_title": "#4FE3DC",
+                   "banner_accent": "#0F92CF", "banner_dim": "#8D97AB"}
+_DEFAULT_LIGHT_COLORS = {"banner_border": "#00579F", "banner_title": "#017AA9",
+                         "banner_accent": "#1DA4B2", "banner_dim": "#4F5A6E"}
 
 
 def apply_skin_overrides(builtin_skins: dict[str, dict[str, Any]]) -> None:
@@ -124,7 +131,7 @@ def apply_skin_overrides(builtin_skins: dict[str, dict[str, Any]]) -> None:
             skin["branding"] = {**BRANDING, "help_header": branding.get("help_header", BRANDING["help_header"])}
     default = builtin_skins.get("default")
     if default is not None:
-        default["description"] = f"{PRODUCT_NAME} — AISOD blue (upstream Hermes palette)"
+        default["description"] = f"{PRODUCT_NAME} — AISOD teal to indigo"
         default["banner_logo"] = BANNER_LOGO
         default["banner_hero"] = BANNER_HERO
         default["colors"] = {**default.get("colors", {}), **_DEFAULT_COLORS}
