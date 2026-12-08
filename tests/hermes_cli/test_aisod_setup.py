@@ -120,3 +120,42 @@ def test_nous_guest_is_off_by_default(monkeypatch):
     assert anon_auth.guest_allowed() is False
     monkeypatch.setattr("hermes_cli.config.load_config_readonly", lambda: {"nous": {"guest": True}})
     assert anon_auth.guest_allowed() is True
+
+
+def _post(url: str, body: dict, origin: str) -> int:
+    import json as _json
+    import urllib.error as _ue
+    import urllib.request as _ur
+
+    req = _ur.Request(url, data=_json.dumps(body).encode(), method="POST",
+                      headers={"Content-Type": "application/json", "Origin": origin})
+    try:
+        with _ur.urlopen(req, timeout=5) as r:
+            return r.status
+    except _ue.HTTPError as e:
+        return e.code
+
+
+def test_browser_sign_in_receives_the_key_from_the_portal(monkeypatch):
+    import urllib.parse as _up
+
+    monkeypatch.setenv("AISOD_PORTAL_URL", "https://portal.example.test/portal")
+    seen = {}
+
+    def fake_browser(url):
+        q = dict(_up.parse_qsl(_up.urlsplit(url).query))
+        base = f"http://127.0.0.1:{q['port']}/callback"
+        # wrong state, wrong origin and a non-AISOD key are all refused
+        seen["bad_state"] = _post(base, {"state": "x" * 32, "key": "aisod-abc"}, "https://portal.example.test")
+        seen["bad_origin"] = _post(base, {"state": q["state"], "key": "aisod-abc"}, "https://evil.example")
+        seen["bad_key"] = _post(base, {"state": q["state"], "key": "sk-abc"}, "https://portal.example.test")
+        seen["ok"] = _post(base, {"state": q["state"], "key": "aisod-abc"}, "https://portal.example.test")
+        seen["url"] = url
+
+    assert aisod_setup.browser_sign_in(timeout=5, open_browser=fake_browser) == "aisod-abc"
+    assert seen["url"].startswith("https://portal.example.test/connect?")
+    assert (seen["bad_state"], seen["bad_origin"], seen["bad_key"], seen["ok"]) == (403, 403, 403, 200)
+
+
+def test_browser_sign_in_times_out_empty(monkeypatch):
+    assert aisod_setup.browser_sign_in(timeout=0.5, open_browser=lambda url: None) == ""
