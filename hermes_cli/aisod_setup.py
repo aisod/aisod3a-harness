@@ -21,7 +21,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from hermes_cli import aisod_brand as brand
 
@@ -109,11 +109,15 @@ def _sync_model(config: dict) -> None:
 # --- browser sign-in -----------------------------------------------------------------------
 
 
-def _listener(state: str, origin: str, got: dict, done: threading.Event) -> HTTPServer:
+def _listener(state: str, origin: str, got: dict, done: threading.Event) -> ThreadingHTTPServer:
     """A one-time listener on 127.0.0.1 that accepts the key the portal's /connect page posts.
     It answers only the portal's origin, only with the matching one-time *state*."""
 
     class Handler(BaseHTTPRequestHandler):
+        # Browsers open spare connections and may hold one while asking the person for
+        # permission: never let an idle connection block the listener.
+        timeout = 10
+
         def _cors(self) -> None:
             self.send_header("Access-Control-Allow-Origin", origin)
             self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
@@ -162,7 +166,9 @@ def _listener(state: str, origin: str, got: dict, done: threading.Event) -> HTTP
         def log_message(self, *_args) -> None:  # keep the terminal quiet
             pass
 
-    return HTTPServer(("127.0.0.1", 0), Handler)
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    return server
 
 
 def browser_sign_in(timeout: float = 600.0, *, open_browser=None) -> str:
