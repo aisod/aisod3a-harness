@@ -115,3 +115,41 @@ jobs:
           path: apps/desktop/release/win-unpacked/**
           if-no-files-found: error
           retention-days: 30
+
+  # Every build of main becomes the public download: a GitHub Release with the versioned
+  # installer and a stable name, so https://github.com/aisod/aisod3a-harness/releases/latest/
+  # download/AISOD-3A-Setup-x64.exe always serves the newest app (the AISOD Portal links to it).
+  release:
+    name: Publish Windows installer
+    needs: windows
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - name: Download the installer
+        uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: aisod3a-desktop-windows-x64-setup
+          path: dist
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: desktop-v${{ env.AISOD_DESKTOP_VERSION }}
+        run: |
+          set -euo pipefail
+          exe="$(ls dist/*.exe | head -n 1)"
+          cp "$exe" dist/AISOD-3A-Setup-x64.exe
+          notes="AISOD 3A desktop ${AISOD_DESKTOP_VERSION} for Windows (x64), built from ${GITHUB_SHA::7}.
+          The installer is not code-signed yet: if Windows SmartScreen appears, choose More info, then Run anyway.
+          By AISOD Infrastructure PTY Ltd (aisod.tech)."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$exe" dist/AISOD-3A-Setup-x64.exe --clobber
+            gh release edit "$TAG" --notes "$notes" --latest
+          else
+            gh release create "$TAG" "$exe" dist/AISOD-3A-Setup-x64.exe \
+              --title "AISOD 3A desktop ${AISOD_DESKTOP_VERSION}" --notes "$notes" --target "$GITHUB_SHA" --latest
+          fi
