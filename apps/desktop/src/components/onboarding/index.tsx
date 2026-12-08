@@ -1,3 +1,4 @@
+import { AISOD_FREE_TITLE, AISOD_PORTAL_KEY_ENV, AISOD_PORTAL_URL } from '@/i18n/aisod-brand'
 import type { ModelOptionProvider } from '@hermes/shared'
 import { useStore } from '@nanostores/react'
 import { useEffect, useMemo, useRef, useState } from 'react'
@@ -87,6 +88,15 @@ export interface ApiKeyOption {
 // Curated order mirrors CANONICAL_PROVIDERS: Fireworks sits #2 overall (after
 // Nous Portal OAuth), ahead of OpenRouter and the rest of the key catalog.
 const API_KEY_OPTIONS: ApiKeyOption[] = [
+  {
+    id: 'aisod',
+    name: AISOD_FREE_TITLE,
+    envKey: AISOD_PORTAL_KEY_ENV,
+    description: 'Sign in at the AISOD Portal (free), create a key and paste it here.',
+    short: 'Free AISOD key',
+    docsUrl: AISOD_PORTAL_URL,
+    placeholder: 'aisod-...'
+  },
   {
     id: 'fireworks',
     name: 'Fireworks AI',
@@ -681,7 +691,7 @@ export function Picker({ ctx }: { ctx: OnboardingContext }) {
       <div className="grid max-h-[60dvh] gap-2 overflow-y-auto p-1">
         {/* AISOD 3A: offline first (no account, no internet), then AISOD free, then a key. */}
         {offline ? <AisodOfflineRow onClick={openLocalModels} /> : null}
-        <AisodFreeRow />
+        <AisodFreeRow onClick={() => openKeyForm(AISOD_PORTAL_KEY_ENV)} />
         <OpenRouterProviderRow onClick={() => openKeyForm('OPENROUTER_API_KEY')} />
         {showRest ? (
           <>

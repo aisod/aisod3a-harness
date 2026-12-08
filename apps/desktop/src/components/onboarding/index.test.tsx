@@ -58,7 +58,7 @@ describe('onboarding Picker', () => {
     expect(screen.getByText('Offline on this computer')).toBeTruthy()
     expect(screen.getByText('Recommended')).toBeTruthy()
     expect(screen.getByText('AISOD free (online)')).toBeTruthy()
-    expect(screen.getByText('Coming soon')).toBeTruthy()
+    expect(screen.getByText('Free')).toBeTruthy()
     expect(screen.getByText('OpenRouter')).toBeTruthy()
     expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.queryByText('Fireworks AI')).toBeNull()
@@ -70,6 +70,16 @@ describe('onboarding Picker', () => {
     expect(screen.getByText('Anthropic Account')).toBeTruthy()
     expect(screen.queryByText('Nous Portal')).toBeNull()
     expect(screen.getByRole('button', { name: 'Collapse' })).toBeTruthy()
+  })
+
+  it('AISOD free opens the key form on the AISOD free option, with the portal link', () => {
+    setProviders([makeOAuthProvider('anthropic', 'Anthropic Claude')])
+    render(<Picker ctx={ctx} />)
+
+    fireEvent.click(screen.getByText('AISOD free (online)'))
+
+    expect(screen.getByPlaceholderText('aisod-...')).toBeTruthy()
+    expect(screen.getByText(/Sign in at the AISOD Portal/)).toBeTruthy()
   })
 
   it('shows no offline row where local models are unavailable', () => {

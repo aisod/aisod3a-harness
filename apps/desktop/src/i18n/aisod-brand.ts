@@ -9,10 +9,16 @@
 export const AISOD_PRODUCT_NAME = 'AISOD 3A'
 export const AISOD_CLI_COMMAND = 'aisod3a'
 
-// The first-run picker's AISOD rows (English; the AISOD Portal is not open yet).
+// The first-run picker's AISOD rows (English). The AISOD Portal hands out free keys for its
+// OpenAI-compatible API; hermes_cli/aisod_brand.py holds the same addresses for the CLI.
 export const AISOD_FREE_TITLE = 'AISOD free (online)'
-export const AISOD_FREE_SOON = 'Coming soon'
+export const AISOD_FREE_BADGE = 'Free'
 export const AISOD_FREE_PITCH = 'A free AISOD Portal key: online models without your own API key'
+export const AISOD_PORTAL_URL = 'https://aisod-portal.lovable.app/portal'
+export const AISOD_PORTAL_API_BASE = 'https://aisod-portal.lovable.app/api/public/v1'
+export const AISOD_PORTAL_MODEL = 'aisod/free'
+/** Picker-only id of the AISOD free option; saved as a custom endpoint, never as an env var. */
+export const AISOD_PORTAL_KEY_ENV = 'AISOD_PORTAL_KEY'
 
 // English onboarding text in AISOD 3A terms: offline is the recommended start.
 export const AISOD_ONBOARDING_EN = {
