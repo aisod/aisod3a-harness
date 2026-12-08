@@ -16,8 +16,12 @@ from __future__ import annotations
 
 import json
 import os
+import secrets
+import threading
 import urllib.error
+import urllib.parse
 import urllib.request
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from hermes_cli import aisod_brand as brand
 
@@ -26,6 +30,12 @@ OLLAMA_URL = "http://localhost:11434"
 
 def portal_url() -> str:
     return (os.environ.get("AISOD_PORTAL_URL") or brand.PORTAL_URL).rstrip("/")
+
+
+def portal_origin() -> str:
+    """scheme://host of the portal: the only site allowed to hand AISOD 3A a key."""
+    parts = urllib.parse.urlsplit(portal_url())
+    return f"{parts.scheme}://{parts.netloc}"
 
 
 def portal_api_base() -> str:
@@ -96,6 +106,114 @@ def _sync_model(config: dict) -> None:
     config["model"] = dict(model)
 
 
+# --- browser sign-in -----------------------------------------------------------------------
+
+
+def _listener(state: str, origin: str, got: dict, done: threading.Event) -> ThreadingHTTPServer:
+    """A one-time listener on 127.0.0.1 that accepts the key the portal's /connect page posts.
+    It answers only the portal's origin, only with the matching one-time *state*."""
+
+    class Handler(BaseHTTPRequestHandler):
+        # Browsers open spare connections and may hold one while asking the person for
+        # permission: never let an idle connection block the listener.
+        timeout = 10
+
+        def _cors(self) -> None:
+            self.send_header("Access-Control-Allow-Origin", origin)
+            self.send_header("Access-Control-Allow-Methods", "POST, OPTIONS")
+            self.send_header("Access-Control-Allow-Headers", "Content-Type")
+            # Chrome asks a local server whether a public site may reach it.
+            self.send_header("Access-Control-Allow-Private-Network", "true")
+            self.send_header("Access-Control-Allow-Local-Network", "true")
+            self.send_header("Vary", "Origin")
+
+        def _reply(self, code: int, body: dict) -> None:
+            data = json.dumps(body).encode()
+            self.send_response(code)
+            self._cors()
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(data)))
+            self.end_headers()
+            self.wfile.write(data)
+
+        def do_OPTIONS(self) -> None:  # noqa: N802 (http.server naming)
+            self.send_response(204)
+            self._cors()
+            self.end_headers()
+
+        def do_POST(self) -> None:  # noqa: N802
+            if self.path != "/callback" or self.headers.get("Origin", origin) != origin:
+                self._reply(403, {"ok": False})
+                return
+            length = int(self.headers.get("Content-Length") or 0)
+            if length <= 0 or length > 4096:
+                self._reply(400, {"ok": False})
+                return
+            try:
+                data = json.loads(self.rfile.read(length))
+            except ValueError:
+                self._reply(400, {"ok": False})
+                return
+            key = str(data.get("key", "")) if isinstance(data, dict) else ""
+            sent = str(data.get("state", "")) if isinstance(data, dict) else ""
+            if not secrets.compare_digest(sent, state) or not key.startswith("aisod-"):
+                self._reply(403, {"ok": False})
+                return
+            got["key"] = key
+            self._reply(200, {"ok": True})
+            done.set()
+
+        def log_message(self, *_args) -> None:  # keep the terminal quiet
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    server.daemon_threads = True
+    return server
+
+
+def browser_sign_in(timeout: float = 600.0, *, open_browser=None) -> str:
+    """Sign in on the AISOD Portal in the browser; the portal hands back a new key.
+
+    Returns the key, or ``""`` when the person presses Ctrl+C or time runs out (they can then
+    paste a key instead).  The listener lives only for this call."""
+    from hermes_cli.setup import _info
+
+    state = secrets.token_urlsafe(24)
+    got: dict = {}
+    done = threading.Event()
+    server = _listener(state, portal_origin(), got, done)
+    port = server.server_address[1]
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    import platform
+
+    device = (platform.node() or "this computer")[:40]
+    url = f"{portal_origin()}/connect?" + urllib.parse.urlencode({"port": port, "state": state, "device": device})
+    _info("Your browser is opening the AISOD Portal. Sign in (free) and click Connect.",
+          f"If it does not open, visit: {url}",
+          "Waiting… (press Ctrl+C to paste a key instead)")
+    try:
+        (open_browser or _open_browser)(url)
+        waited = 0.0
+        while not done.is_set() and waited < timeout:
+            done.wait(0.5)
+            waited += 0.5
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.shutdown()
+        server.server_close()
+    return got.get("key", "")
+
+
+def _open_browser(url: str) -> None:
+    try:
+        import webbrowser
+
+        webbrowser.open(url)
+    except Exception:
+        pass
+
+
 # --- the three routes ----------------------------------------------------------------------
 
 
@@ -143,17 +261,18 @@ def setup_aisod_portal(config: dict) -> None:
         pick = prompt_choice("Set up a model another way:", [label for _k, label in rows], 0)
         POWER_FLOWS[rows[pick][0]](config)
         return
-    _info(f"1. Open {portal_url()} and sign in (free).", "2. Copy your AISOD key and paste it here.")
-    try:
-        import webbrowser
-        webbrowser.open(portal_url())
-    except Exception:
-        pass
-    try:
-        key = masked_secret_prompt("AISOD key: ").strip()
-    except (KeyboardInterrupt, EOFError):
-        _info("Cancelled.")
-        return
+    how = prompt_choice("How do you want to connect?",
+                        ["Sign in with my browser (recommended, nothing to copy)", "Paste an AISOD key"], 0)
+    key = browser_sign_in() if how == 0 else ""
+    if key:
+        print_success("Signed in. AISOD 3A received your key.")
+    else:
+        _info(f"Copy a key from {portal_url()} (free) and paste it here.")
+        try:
+            key = masked_secret_prompt("AISOD key: ").strip()
+        except (KeyboardInterrupt, EOFError):
+            _info("Cancelled.")
+            return
     if not key:
         _info(f"No key entered. Run `{brand.CLI_COMMAND} setup` when you have one.")
         return
@@ -201,7 +320,7 @@ def setup_own_key(config: dict) -> None:
 POWER_ROWS: tuple[tuple[str, str], ...] = (
     ("imported", "Keep my imported model ({label})"),
     ("offline", "Offline on this computer — free and private, no internet needed"),
-    ("aisod", "AISOD free (online) — sign in to the AISOD Portal, no API key"),
+    ("aisod", "AISOD free (online) — sign in with your browser, nothing to copy"),
     ("own", "My own API key — OpenRouter, Anthropic or OpenAI"),
 )
 POWER_FLOWS = {
