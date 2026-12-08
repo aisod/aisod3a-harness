@@ -33,8 +33,9 @@ DESCRIPTION = f"{PRODUCT_NAME} - AI assistant with tool-calling capabilities ({C
 
 # The AISOD Portal: free AISOD keys on an OpenAI-compatible API (see AISOD.md, "AISOD Portal").
 # Overridable with AISOD_PORTAL_URL / AISOD_PORTAL_API_BASE until the portal has its final home.
-# Live on Lovable (project "AISOD Portal"); move to 3a.aisod.tech once that domain points at it.
-PORTAL_HOME = "https://aisod-portal.lovable.app"
+# Live at aisod3a.online (Lovable project "AISOD Portal"). Use the final domain: clients drop the
+# Authorization header when a redirect crosses hosts, so the old lovable.app URL would lose the key.
+PORTAL_HOME = "https://aisod3a.online"
 PORTAL_URL = f"{PORTAL_HOME}/portal"
 PORTAL_API_BASE = f"{PORTAL_HOME}/api/public/v1"
 PORTAL_DEFAULT_MODEL = "aisod/free"
