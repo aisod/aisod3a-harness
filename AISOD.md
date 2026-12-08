@@ -121,9 +121,9 @@ Deliberately **not** changed (skeleton):
 
 ### AISOD Portal
 
-The **AISOD Portal** (Lovable project "AISOD Portal", https://aisod-portal.lovable.app) gives people a free
+The **AISOD Portal** (Lovable project "AISOD Portal", https://aisod3a.online) gives people a free
 AISOD key (`aisod-...`). The key works on the portal's OpenAI-compatible API at `aisod_brand.PORTAL_API_BASE`
-(`https://aisod-portal.lovable.app/api/public/v1`, override with `AISOD_PORTAL_API_BASE`), model `aisod/free`.
+(`https://aisod3a.online/api/public/v1`, override with `AISOD_PORTAL_API_BASE`), model `aisod/free`.
 - **CLI:** `aisod3a setup` → "AISOD free (online)" opens `PORTAL_URL` and asks for the key.
 - **Desktop:** the "AISOD free (online)" row opens the key form on the AISOD free option. It saves the key as a
   custom endpoint (base URL + key + `aisod/free`).
