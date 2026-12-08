@@ -69,6 +69,7 @@ jobs:
             tests/agent/test_prompt_builder.py \
             tests/agent/test_soul_md_profile_isolation.py \
             tests/hermes_cli/test_aisod_setup.py \
+            tests/hermes_cli/test_aisod_logo.py \
             tests/hermes_cli/test_banner.py \
             tests/hermes_cli/test_banner_skills.py \
             tests/hermes_cli/test_cli_skin_integration.py \
