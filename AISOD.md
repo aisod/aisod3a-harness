@@ -157,6 +157,9 @@ None of these were changed, because each one changes behaviour, not just brandin
    a user's machine. Installer and uninstaller one-liners also point at `hermes-agent.nousresearch.com/install.*`,
    and release links point at NousResearch releases. *Decide:* turn off the fork-sync prompt for AISOD
    installs, and whether to host AISOD installers at `3a.aisod.tech/install.sh` and `install.ps1`.
+   *Done (Dec 2026):* `scripts/install.sh`, `install.ps1` and `install.cmd` default to `aisod/aisod3a-harness`
+   with AISOD banners; the AISOD Portal serves `/install.sh` and `/install.ps1` (moving to `3a.aisod.tech`), and
+   every desktop build of `main` is published as the `desktop-v*` GitHub Release (`AISOD-3A-Setup-x64.exe`).
 4. **Config folder.** Still `~/.hermes` (Windows `%LOCALAPPDATA%\hermes`) and `HERMES_HOME`. Renaming it
    touches hundreds of call sites and every upstream merge. *Decide:* keep it (recommended), or add an
    `AISOD3A_HOME` alias that maps to `HERMES_HOME`.
